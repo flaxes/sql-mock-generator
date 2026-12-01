@@ -3,7 +3,7 @@ const { familiarNumber, familiarString } = require("../promises/load-column-pres
 const { chance_of_null_value, chance_of_default_value, array_with_brackets } = require("../lib/config").generation;
 const { getRandomInt, camelToSnakeCase } = require("../lib/helpers");
 
-const IGNORED_DEFAULT_VALUES = ["CURRENT_TIMESTAMP", "auto_increment"];
+const IGNORED_DEFAULT_VALUES = ["CURRENT_TIMESTAMP", "AUTO_INCREMENT", "NOW"];
 
 /**
  * @param {string} _table - for future purposes
@@ -12,8 +12,9 @@ const IGNORED_DEFAULT_VALUES = ["CURRENT_TIMESTAMP", "auto_increment"];
  */
 const getValueForColumn = (_table, column) => {
     if (column.defaultValue && Math.random() < chance_of_default_value) {
+        const defaultValueFormatted = column.defaultValue.toUpperCase().replace("()", "").trim();
         const isIgnored =
-            IGNORED_DEFAULT_VALUES.includes(column.defaultValue) ||
+            IGNORED_DEFAULT_VALUES.includes(defaultValueFormatted) ||
             (column.extra && IGNORED_DEFAULT_VALUES.includes(column.extra));
 
         if (isIgnored) {

@@ -3,15 +3,16 @@
     "version": "1.0.0",
     "description": "",
     "main": "index.js",
-    "directories": {
-        "lib": "lib"
-    },
+    "files": [
+        "src",
+        "index.js"
+    ],
     "bin": {
         "flaks-sql-mock": "./index.js"
     },
     "scripts": {
         "run": "node ./",
-        "tsc": "tsc"
+        "typecheck": "tsc --project jsconfig.json"
     },
     "repository": {
         "type": "git",
@@ -24,7 +25,7 @@
         "nodejs",
         "mysql"
     ],
-    "author": "Jack",
+    "author": "Flaks",
     "license": "ISC",
     "bugs": {
         "url": "https://github.com/flaxes/sql-mock-generator/issues"
@@ -35,6 +36,7 @@
         "mysql2": "^3.26.0"
     },
     "devDependencies": {
+        "@types/faker": "^5.5.3",
         "@types/node": "^26.6.11",
         "typescript": "^7.0.2"
     }

@@ -1,14 +1,24 @@
 {
     "compilerOptions": {
         "module": "commonjs",
-        "target": "ES2022",
-        "lib": ["es2022"],
+        "target": "esnext",
+        "lib": ["esnext"],
+        "types": ["node"],
+        "useUnknownInCatchVariables": false,
+        "noImplicitAny": false,
         "resolveJsonModule": true,
         "checkJs": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
         "strictNullChecks": true,
-        "noImplicitAny": false,
+        "skipLibCheck": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
         "outDir": "./build"
     },
-    "include": ["src/**/*", "types", "test.js", "cli/**/*", "utils/**/*"],
-    "exclude": ["node_modules", "**/*.spec.ts", "build"]
+    "include": [
+        "src/**/*",
+        "mock-sql-config-example.js"
+    ],
+    "exclude": ["build"],
 }

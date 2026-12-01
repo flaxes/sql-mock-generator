@@ -9,8 +9,9 @@ const sqlGenerate = (values, filePath) => {
     for (const [table, rows] of Object.entries(values)) {
         const result = [`# <${table}> mock data`];
 
-        for (const row of rows) {
-            console.log(row);
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            console.log(table, i);
             result.push(`INSERT IGNORE INTO ${escapeId(table)} SET ${escape(row)};`);
         }
 

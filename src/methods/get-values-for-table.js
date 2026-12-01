@@ -40,9 +40,9 @@ const getValuesForTable = async (tableName) => {
             let val;
             if (foreignRef) {
                 val = getForeignValue(columnName, foreignRef);
+            } else {
+                val = getValueForColumn(tableName, column);
             }
-
-            val = getValueForColumn(tableName, column);
 
             if (previous.has(val)) {
                 // additional check for number

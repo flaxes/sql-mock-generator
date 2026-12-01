@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const structPromise = require("../promises/struct-promise");
 const { workingDirPath } = require("./working.dir");
-const FILENAME = "mock-settings.json";
+const FILENAME = "mock-sql-settings.json";
 const SIZE = process.argv[2];
 
 const pathToMockSettings = path.resolve(workingDirPath, FILENAME);
