@@ -1,13 +1,10 @@
-
 const mysql2 = require("mysql2");
+const { database } = require("./config");
 
-/** @type {import('mysql2').ConnectionOptions} */
-const config = require("../../config.json").database;
-
-const db = mysql2.createPool(config);
+const db = mysql2.createPool(database);
 
 module.exports.db = db;
-module.exports.dbConfig = config;
+module.exports.dbConfig = database;
 module.exports.dbStream = (sql, values, cb) => {
     const query = db.query(sql, values);
     const stream = query.stream({});

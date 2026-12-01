@@ -6,6 +6,7 @@
         "resolveJsonModule": true,
         "checkJs": true,
         "strictNullChecks": true,
+        "noImplicitAny": false,
         "outDir": "./build"
     },
     "include": ["src/**/*", "types", "test.js", "cli/**/*", "utils/**/*"],

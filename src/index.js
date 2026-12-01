@@ -1,9 +1,10 @@
 const { db, dbConfig } = require("./lib/db-connector");
-const fs = require("fs");
+const path = require("path");
 const getValuesForTable = require("./methods/get-values-for-table");
 const jsonGenerate = require("./methods/json-generate");
 const sqlGenerate = require("./methods/sql-generate");
 const structPromise = require("./promises/struct-promise");
+const { workingDirPath } = require("./lib/working.dir");
 
 async function main() {
     const { tables } = await structPromise;
@@ -18,13 +19,12 @@ async function main() {
 
     db.end();
 
-    const DIR = "./results";
-    if (!fs.existsSync(DIR)) fs.mkdirSync(DIR);
+    const pathToFile = path.join(workingDirPath, `mock-sql-${dbConfig.database}`);
 
-    jsonGenerate(tablesValues, `${DIR}/result_${dbConfig.database}.json`);
+    jsonGenerate(tablesValues, `${pathToFile}.json`);
     console.log("JSON created");
 
-    sqlGenerate(tablesValues, `${DIR}/result_${dbConfig.database}.sql`);
+    sqlGenerate(tablesValues, `${pathToFile}.sql`);
     console.log("SQL created");
 }
 

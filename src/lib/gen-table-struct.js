@@ -1,5 +1,5 @@
 const { db, dbConfig, dbStream } = require("./db-connector");
-const { COLUMN_TYPES, TAB } = require("./gen-table-types");
+const { COLUMN_TYPES } = require("./gen-table-types");
 const DISPLAY_NAME_POSITION = 2;
 
 /**

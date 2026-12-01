@@ -1,6 +1,6 @@
 const faker = require("faker");
 const { familiarNumber, familiarString } = require("../promises/load-column-preset");
-const { chance_of_null_value, chance_of_default_value, array_with_brackets } = require("../lib/config");
+const { chance_of_null_value, chance_of_default_value, array_with_brackets } = require("../lib/config").generation;
 const { getRandomInt, camelToSnakeCase } = require("../lib/helpers");
 
 const IGNORED_DEFAULT_VALUES = ["CURRENT_TIMESTAMP", "auto_increment"];
