@@ -1,4 +1,3 @@
-
 const TAB_SIZE = 4;
 
 module.exports.TAB_SIZE = TAB_SIZE;
@@ -14,6 +13,7 @@ module.exports.COLUMN_TYPES = {
     bigint: "string",
 
     varchar: "string",
+    tinytext: "string",
     mediumtext: "string",
     longtext: "string",
     text: "string",

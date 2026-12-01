@@ -3,10 +3,14 @@ module.exports.getRandomInt = (min, max) => {
 };
 
 /**
- * 
- * @param {string} str 
+ *
+ * @param {string} str
  * @returns {string}
  */
 const camelToSnakeCase = (str) => str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
 module.exports.camelToSnakeCase = camelToSnakeCase;
+
+module.exports.randomDate = () => {
+    return new Date(16e11 - 1e11 + Math.random() * 17e10);
+};

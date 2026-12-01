@@ -19,7 +19,7 @@ async function main() {
 
     db.end();
 
-    const pathToFile = path.join(workingDirPath, `mock-sql-${dbConfig.database}`);
+    const pathToFile = path.join(workingDirPath, `mock_sql_${dbConfig.database}`);
 
     jsonGenerate(tablesValues, `${pathToFile}.json`);
     console.log("JSON created");

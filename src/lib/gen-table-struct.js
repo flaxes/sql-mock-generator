@@ -1,10 +1,13 @@
 const { db, dbConfig, dbStream } = require("./db-connector");
 const { COLUMN_TYPES } = require("./gen-table-types");
+const { camelToSnakeCase } = require("./helpers");
 const DISPLAY_NAME_POSITION = 2;
 
 /**
  * @typedef {{
  * name: string;
+ * nameCamelCase: string;
+ * tableName: string;
  * nullable: boolean;
  * uniqueGroups?: Record<string, string[]>;
  * foreign?: {
@@ -16,6 +19,7 @@ const DISPLAY_NAME_POSITION = 2;
  * jsType: string;
  * defaultValue?: string;
  * columnType: string;
+ * isArray: boolean;
  * maxLength?: number;
  * possibles?: string[]
  * extra?: string;
@@ -68,6 +72,8 @@ const genTableStruct = async (dontStopDb) => {
             /** @type {InterfaceRowData} */
             const val = {
                 name: COLUMN_NAME,
+                nameCamelCase: camelToSnakeCase(COLUMN_NAME),
+                tableName: TABLE_NAME,
                 nullable: IS_NULLABLE === "YES",
                 defaultValue: COLUMN_DEFAULT, // || EXTRA === "auto_increment" ? EXTRA : void 0,
                 type: DATA_TYPE,
@@ -76,6 +82,7 @@ const genTableStruct = async (dontStopDb) => {
                 maxLength: CHARACTER_MAXIMUM_LENGTH,
                 extra: EXTRA,
                 index: ORDINAL_POSITION,
+                isArray: COLUMN_NAME.endsWith("_array"),
             };
 
             if (ORDINAL_POSITION === DISPLAY_NAME_POSITION) {
@@ -89,7 +96,7 @@ const genTableStruct = async (dontStopDb) => {
             }
 
             table.push(val);
-        }
+        },
     );
 
     console.log("Collecting database indexes...");
@@ -123,7 +130,7 @@ const genTableStruct = async (dontStopDb) => {
             }
 
             indexTable[INDEX_NAME].push(COLUMN_NAME);
-        }
+        },
     );
 
     console.log("Collecting database foreign keys...");
@@ -157,7 +164,7 @@ const genTableStruct = async (dontStopDb) => {
                 foreignTable: REFERENCED_TABLE_NAME,
                 key: CONSTRAINT_NAME,
             };
-        }
+        },
     );
 
     if (!dontStopDb) db.end();
