@@ -11,10 +11,11 @@ const sqlGenerate = (values, filePath) => {
 
         for (let i = 0; i < rows.length; i++) {
             const row = rows[i];
-            console.log(table, i + 1);
             result.push(`INSERT IGNORE INTO ${escapeId(table)} SET ${escape(row)};`);
         }
 
+        // Minus one comment
+        console.log("Rows:", table, "-", result.length - 1);
         results.push(result.join("\n"));
     }
 

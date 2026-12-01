@@ -1,4 +1,5 @@
 const { getRandomInt } = require("../../lib/helpers");
+const mockSettingsPromise = require("../../promises/mock-settings-promise");
 const structPromise = require("../../promises/struct-promise");
 const uniqueStorage = require("../../storages/unique-storage");
 const getForeignValue = require("./get-foreign-value");
@@ -7,15 +8,18 @@ const getValueForColumn = require("./get-value-for-column");
 /**
  *
  * @param {import('../../lib/gen-table-struct').InterfaceRowData} column
+ * @param {number} id
  */
-const getUniqueValue = async (column) => {
+const getUniqueValue = async (column, id) => {
     const uniqueTableStorage = uniqueStorage[column.tableName];
 
     let tries = 5;
     const columnName = column.name;
+
     const previous = uniqueTableStorage[columnName] || (uniqueTableStorage[columnName] = new Set());
 
     const { tableForeigns } = await structPromise;
+    const mockSettings = await mockSettingsPromise;
 
     const foreigns = tableForeigns[column.tableName] || {};
     const foreignRef = foreigns[columnName];
@@ -23,14 +27,19 @@ const getUniqueValue = async (column) => {
     while (tries--) {
         let val;
         if (foreignRef) {
-            val = getForeignValue(columnName, foreignRef);
+            const foreignMax = mockSettings[foreignRef.foreignTable] || 1;
+            if (mockSettings[column.tableName] >= foreignMax) {
+                val = Math.min(id, foreignMax);
+            } else {
+                val = await getForeignValue(columnName, foreignRef);
+            }
         } else {
-            val = getValueForColumn(column.tableName, column);
+            val = await getValueForColumn(column.tableName, column);
         }
 
         if (previous.has(val)) {
             // additional check for number
-            if (typeof val === "number" && previous.has(++val)) {
+            if (typeof val === "number" && previous.has(val)) {
                 continue;
             }
 

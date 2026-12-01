@@ -5,12 +5,15 @@ const getForeignValue = require("./get-value/get-foreign-value");
 const getUniqueValue = require("./get-value/get-unique-value");
 const getValueForColumn = require("./get-value/get-value-for-column");
 
+const { chance_of_null_value, chance_of_default_value } = require("../lib/config").generation;
+const IGNORED_DEFAULT_VALUES = ["CURRENT_TIMESTAMP", "AUTO_INCREMENT", "NOW"];
+
 const getValuesForTable = async (tableName) => {
     const mockSettings = await mockSettingsPromise;
     const maxId = mockSettings[tableName];
     if (!maxId) return;
 
-    const { tableUniqueColumns, tables, tableForeigns } = await structPromise;
+    const { tables, tableForeigns } = await structPromise;
 
     const table = tables[tableName];
     const foreigns = tableForeigns[tableName] || {};
@@ -19,40 +22,76 @@ const getValuesForTable = async (tableName) => {
 
     const values = [];
 
-    const getValueForTable = async (id) => {
-        const obj = {};
+    /**
+     *
+     * @param {import("../lib/gen-table-struct").InterfaceRowData} column
+     * @param {number} id
+     */
+    const getValue = (column, id) => {
+        if (column.defaultValue && Math.random() < chance_of_default_value) {
+            const defaultValueFormatted = column.defaultValue.toUpperCase().replace("()", "").trim();
+            const isIgnored =
+                IGNORED_DEFAULT_VALUES.includes(defaultValueFormatted) ||
+                (column.extra && IGNORED_DEFAULT_VALUES.includes(column.extra));
+
+            if (isIgnored) {
+                return;
+            }
+
+            return column.defaultValue;
+        }
+
+        if (column.nullable && Math.random() < chance_of_null_value) {
+            if (column.defaultValue || column.extra) return;
+
+            // Skip column = NULL
+            // return null;
+
+            return;
+        }
+
+        const foreignRef = foreigns[column.name];
+        if (column.uniqueGroups) {
+            return getUniqueValue(column, id);
+        }
+        if (foreignRef) {
+            return getForeignValue(column.name, foreignRef);
+        }
+
+        return getValueForColumn(tableName, column);
+    };
+
+    const getRow = async (id) => {
+        const row = {};
 
         for (const column of table) {
-            const columnName = column.name;
-            if (columnName === "id") {
-                obj.id = id;
+            if (column.name === "id") {
+                row.id = id;
                 continue;
             }
 
-            const isUnique = !!tableUniqueColumns[column.name];
-            const foreignRef = foreigns[column.name];
-
-            let val;
-
-            if (isUnique) {
-                val = await getUniqueValue(column);
-            } else if (foreignRef) {
-                val = await getForeignValue(columnName, foreignRef);
-            } else {
-                val = await getValueForColumn(tableName, column);
-            }
+            const val = await getValue(column, id);
 
             if (val || val !== undefined) {
-                obj[columnName] = val;
+                row[column.name] = val;
+            } else if (!column.nullable && !column.defaultValue) {
+                return console.warn(
+                    "WARNING.",
+                    "cannot generate for",
+                    column.tableName,
+                    column.name,
+                    "check unique indexes and other tables",
+                );
             }
         }
 
-        return obj;
+        return row;
     };
 
     for (let id = 1; id < maxId + 1; id++) {
-        const val = await getValueForTable(id);
-        if (val) values.push(val);
+        const row = await getRow(id);
+        if (row) values.push(row);
+        else break;
     }
 
     return values;

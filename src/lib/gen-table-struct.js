@@ -169,7 +169,7 @@ const genTableStruct = async (dontStopDb) => {
 
     if (!dontStopDb) db.end();
 
-    console.log("Collecting structure finished.");
+    console.log("Collecting structure finished.\n");
 
     for (const table in tableUniqueColumns) {
         const tableColumns = tables[table];

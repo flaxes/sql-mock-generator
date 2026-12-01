@@ -54,6 +54,8 @@ const checkFamliliar = (column, list) => {
     }
 
     if (Array.isArray(val)) val = escapeArray(column, val);
+
+    return val;
 };
 
 module.exports = checkFamliliar;
